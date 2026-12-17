@@ -29,28 +29,31 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" > /dev/null 2>&1 || true
           fi
 
+      - name: Localizar carpeta del proyecto
+        run: |
+          if [ -f settings.gradle ]; then
+            PROJ_DIR="."
+          elif [ -f vega-tabaco/settings.gradle ]; then
+            PROJ_DIR="vega-tabaco"
+          else
+            FOUND="$(find . -name settings.gradle -not -path '*/.*' | head -n 1)"
+            if [ -z "$FOUND" ]; then
+              echo "::error::No se encontró settings.gradle en el repositorio"
+              exit 1
+            fi
+            PROJ_DIR="$(dirname "$FOUND")"
+          fi
+          echo "Carpeta del proyecto detectada: $PROJ_DIR"
+          echo "PROJ_DIR=$PROJ_DIR" >> "$GITHUB_ENV"
+
       - name: Compilar APK (debug)
-        run: gradle assembleDebug --no-daemon
+        run: |
+          cd "$PROJ_DIR"
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/VegaTabaco-debug.apk"
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: VegaTabaco-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-
-      # ---- APK RELEASE firmado (opcional, requiere secretos) ----
-      # Descomenta este bloque y crea los secretos KEYSTORE_BASE64,
-      # KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD en Settings > Secrets.
-      # - name: Decodificar keystore
-      #   run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
-      # - name: Compilar release firmado
-      #   run: gradle assembleRelease --no-daemon \
-      #        -Pandroid.injected.signing.storeFile=$PWD/keystore.jks \
-      #        -Pandroid.injected.signing.storePassword=${{ secrets.KEYSTORE_PASSWORD }} \
-      #        -Pandroid.injected.signing.keyAlias=${{ secrets.KEY_ALIAS }} \
-      #        -Pandroid.injected.signing.keyPassword=${{ secrets.KEY_PASSWORD }}
-      # - name: Subir APK release
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: VegaTabaco-APK-release
-      #     path: app/build/outputs/apk/release/app-release.apk
+          path: VegaTabaco-debug.apk
