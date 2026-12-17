@@ -2,58 +2,39 @@ name: Compilar APK
 
 on:
   push:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código
+      - name: Descargar el repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
+      - name: Instalar Java 17 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar Gradle 8.7
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
-
-      - name: Asegurar plataforma Android 34
+      - name: Descomprimir el proyecto
         run: |
-          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" > /dev/null 2>&1 || true
-          fi
-
-      - name: Localizar carpeta del proyecto
-        run: |
-          if [ -f settings.gradle ]; then
-            PROJ_DIR="."
-          elif [ -f vega-tabaco/settings.gradle ]; then
-            PROJ_DIR="vega-tabaco"
-          else
-            FOUND="$(find . -name settings.gradle -not -path '*/.*' | head -n 1)"
-            if [ -z "$FOUND" ]; then
-              echo "::error::No se encontró settings.gradle en el repositorio"
-              exit 1
-            fi
-            PROJ_DIR="$(dirname "$FOUND")"
-          fi
-          echo "Carpeta del proyecto detectada: $PROJ_DIR"
-          echo "PROJ_DIR=$PROJ_DIR" >> "$GITHUB_ENV"
+          Z=$(ls *.zip | head -n1)
+          echo "Descomprimiendo $Z"
+          unzip -oq "$Z"
 
       - name: Compilar APK (debug)
+        working-directory: InventarioTelefonos
         run: |
-          cd "$PROJ_DIR"
-          gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/VegaTabaco-debug.apk"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Subir APK como artefacto
+      - name: Renombrar el APK
+        working-directory: InventarioTelefonos
+        run: cp app/build/outputs/apk/debug/app-debug.apk InventarioTelefonos.apk
+
+      - name: Publicar el APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: VegaTabaco-APK
-          path: VegaTabaco-debug.apk
+          name: InventarioTelefonos-apk
+          path: InventarioTelefonos/InventarioTelefonos.apk
