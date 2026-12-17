@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173420">
+<title>VegaTabaco</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%23173420'/%3E%3Cpath d='M96 164c-30 0-52-24-52-54 0-10 4-16 10-24 4-6 8-14 8-24l10 6c4-10 6-18 6-28 8 4 12 12 14 20 2-4 4-8 4-14 10 8 16 20 16 34 0 8-2 14-6 20l8 4c0 26-8 50-28 50z' fill='%237fc36a'/%3E%3Crect x='88' y='150' width='16' height='26' rx='4' fill='%23b98d4f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --verde1:#173420; --verde2:#2a5a3c; --verde3:#1d3f2b;
+  --hoja:#7fc36a; --hoja2:#5aa048; --tabaco:#b98d4f; --tabaco2:#8a6335;
+  --sol:#ffd23f; --turq:#14b8a6; --rojo:#e63946; --naranja:#f77f00;
+  --blanco:#fff; --tinta:#eaf3ec;
+  --r:16px; --sombra:0 8px 24px rgba(10,25,15,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:linear-gradient(180deg,var(--verde2) 0%,var(--verde1) 60%,#0e2415 100%);
+  color:var(--tinta); min-height:100vh; min-height:100dvh;
+  font-size:16px; line-height:1.5; overflow-x:hidden;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px 20px}
+header.appbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 4px 14px;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.brand h1{font-size:1.2rem;font-weight:800;letter-spacing:.2px}
+.brand small{display:block;font-weight:600;color:var(--hoja);font-size:.7rem;opacity:.9;margin-top:2px}
+.btn-ghost{
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);
+  color:#fff;border-radius:999px;padding:8px 13px;font-size:.82rem;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px);
+  transition:background .15s; flex:none;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.btn-ghost:disabled{opacity:.45;cursor:wait}
+/* ---------- Tabs ---------- */
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(14,30,18,.92);backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,255,255,.14);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;gap:2px;
+}
+nav.tabs button{
+  flex:1;max-width:130px;background:none;border:none;color:rgba(255,255,255,.6);
+  font-size:.62rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px;border-radius:12px;cursor:pointer;transition:color .15s,background .15s;
+  font-family:inherit;
+}
+nav.tabs button .tico{font-size:1.25rem;line-height:1}
+nav.tabs button.act{color:var(--hoja);background:rgba(127,195,106,.14)}
+nav.tabs button:hover{color:var(--blanco)}
+/* ---------- Tarjetas ---------- */
+.card{
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.20);border-radius:var(--r);
+  padding:16px;box-shadow:var(--sombra);backdrop-filter:blur(10px);
+  margin-bottom:14px;
+}
+.sec-title{
+  display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:1px;color:var(--hoja);margin-bottom:10px;
+}
+.sec-title .tico{font-size:1rem}
+/* ---------- Formularios ---------- */
+label.fl{display:block;font-size:.75rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.85;margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
+  width:100%;padding:11px 12px;border-radius:12px;font-size:.95rem;font-family:inherit;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);color:#fff;
+  appearance:none;-webkit-appearance:none;
+}
+select option,select optgroup{color:#0a2540;background:#fff}
+textarea{min-height:88px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--hoja);outline-offset:-1px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{
+  border:none;border-radius:14px;padding:13px 18px;font-size:.95rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .1s,filter .15s;font-family:inherit;
+}
+.btn:active{transform:scale(.97)}
+.btn--hoja{background:linear-gradient(135deg,var(--hoja),var(--hoja2));color:#0c2410;box-shadow:0 6px 18px rgba(90,160,72,.35)}
+.btn--sol{background:linear-gradient(135deg,var(--sol),#ffb703);color:#442900;box-shadow:0 6px 18px rgba(255,183,3,.35)}
+.btn--turq{background:linear-gradient(135deg,var(--turq),#0d9488);color:#fff;box-shadow:0 6px 18px rgba(20,184,166,.35)}
+.btn--peligro{background:linear-gradient(135deg,var(--rojo),#c1121f);color:#fff}
+.btn--mini{padding:9px 14px;font-size:.85rem}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:wait}
+/* ---------- Chips / listas ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:.8rem;font-weight:600;
+}
+.chip b{font-weight:800}
+.item{
+  display:flex;gap:10px;align-items:flex-start;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:12px;margin-bottom:10px;
+}
+.item .iculo{font-size:1.4rem;line-height:1;flex:none}
+.item .cuerpo{flex:1;min-width:0}
+.item .titulo{font-weight:800;font-size:.95rem}
+.item .sub{font-size:.78rem;opacity:.8;margin-top:2px}
+.item .acciones{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{
+  display:inline-block;padding:2px 8px;border-radius:6px;font-size:.64rem;font-weight:800;
+  letter-spacing:.4px;text-transform:uppercase;
+}
+.tag--hoy{background:rgba(255,210,63,.2);color:var(--sol)}
+.tag--hecho{background:rgba(127,195,106,.2);color:var(--hoja)}
+.tag--pend{background:rgba(255,255,255,.14);color:rgba(255,255,255,.75)}
+/* ---------- Guía técnica ---------- */
+details.guia{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:0;margin-bottom:10px;overflow:hidden;
+}
+details.guia summary{
+  padding:14px 16px;font-weight:800;font-size:.93rem;cursor:pointer;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+details.guia summary::-webkit-details-marker{display:none}
+details.guia summary::after{content:'▾';color:var(--hoja);font-size:1rem;transition:transform .2s}
+details.guia[open] summary::after{transform:rotate(180deg)}
+details.guia .contenido{padding:0 16px 14px;font-size:.9rem;line-height:1.55;opacity:.95}
+details.guia .contenido p{margin-bottom:10px}
+details.guia .contenido ul{margin:0 0 10px 18px}
+details.guia .contenido li{margin-bottom:6px}
+details.guia .contenido table{width:100%;border-collapse:collapse;font-size:.78rem;margin:8px 0}
+details.guia .contenido th,details.guia .contenido td{border:1px solid rgba(255,255,255,.2);padding:5px 7px;text-align:left}
+details.guia .contenido th{background:rgba(127,195,106,.15);color:var(--hoja);font-weight:800}
+.tabla-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.tabla-wrap table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:440px}
+.tabla-wrap th,.tabla-wrap td{border:1px solid rgba(255,255,255,.22);padding:6px 8px;text-align:left;white-space:nowrap}
+.tabla-wrap th{background:rgba(127,195,106,.16);color:var(--hoja);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px}
+.tabla-wrap tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+.nota{
+  background:rgba(255,210,63,.10);border-left:3px solid var(--sol);
+  padding:10px 12px;border-radius:8px;font-size:.82rem;line-height:1.5;margin:10px 0;
+}
+.nota b{color:var(--sol)}
+/* ---------- Estado vacío ---------- */
+.vacio{
+  text-align:center;padding:28px 16px;opacity:.7;
+}
+.vacio .vic{font-size:2.6rem;margin-bottom:8px}
+.vacio p{font-size:.9rem}
+/* ---------- Carga/errores ---------- */
+.load{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.3);border-radius:14px;padding:12px 16px;font-size:.88rem}
+.spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.25);border-top-color:var(--hoja);border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.errbox{background:rgba(230,57,70,.15);border:1px solid rgba(230,57,70,.5);border-radius:14px;padding:12px 16px;font-size:.86rem;line-height:1.5;display:none}
+.errbox b{color:#ffb3ba}
+.retry{color:var(--sol);font-weight:800;text-decoration:underline;cursor:pointer}
+/* ---------- Clima ---------- */
+.now-head{display:flex;align-items:center;gap:14px}
+.now-ico{width:72px;height:72px;flex:none}
+.now-main{flex:1;min-width:0}
+#nowTemp{font-size:2.6rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#nowDesc{font-size:.95rem;font-weight:700;color:var(--hoja);margin-top:3px}
+.clima-extra{font-size:.8rem;opacity:.85;margin-top:4px}
+footer{text-align:center;font-size:.72rem;opacity:.55;padding:14px 10px 4px;line-height:1.6}
+footer a{color:var(--hoja)}
+/* ---------- Fotos ---------- */
+.foto-thumb{width:100%;border-radius:12px;margin-top:8px;max-height:240px;object-fit:cover}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.galeria .gitem{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:rgba(0,0,0,.3)}
+.galeria .gitem img{width:100%;height:100%;object-fit:cover}
+.galeria .gitem button{
+  position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:none;color:#fff;
+  border-radius:8px;width:26px;height:26px;font-size:.9rem;cursor:pointer;
+}
+/* ---------- Estadísticas ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;text-align:center}
+.stat .sv{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--sol)}
+.stat .sl{font-size:.66rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.75;margin-top:3px}
+@media (max-width:640px){
+  .wrap{padding:10px 10px 16px}
+  #nowTemp{font-size:2.2rem}
+  .now-ico{width:60px;height:60px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/*ocultar tabs de secciones*/
+.seccion{display:none}
+.seccion.act{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="appbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 192 192" aria-hidden="true"><rect width="192" height="192" rx="38" fill="#173420"/><path d="M96 164c-30 0-52-24-52-54 0-10 4-16 10-24 4-6 8-14 8-24l10 6c4-10 6-18 6-28 8 4 12 12 14 20 2-4 4-8 4-14 10 8 16 20 16 34 0 8-2 14-6 20l8 4c0 26-8 50-28 50z" fill="#7fc36a"/><rect x="88" y="150" width="16" height="26" rx="4" fill="#b98d4f"/></svg>
+      <div>
+        <h1>VegaTabaco</h1>
+        <small id="subtitulo">Registro del cultivo · Clima · Guía</small>
+      </div>
+    </div>
+    <button class="btn-ghost" id="btnExportarTop" title="Exportar datos">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 21h16"/></svg>
+      <span>Exportar</span>
+    </button>
+  </header>
+
+  <!-- ================= CLIMA ================= -->
+  <section class="seccion act" id="sec-clima">
+    <div class="card" id="locCard">
+      <div class="sec-title"><span class="tico">📍</span> Ubicación de la vega</div>
+      <div id="bigPlace" style="font-size:1.25rem;font-weight:800">—</div>
+      <div id="ubiDetalle" style="font-size:.85rem;opacity:.85;margin-top:2px">&nbsp;</div>
+      <div class="coords" id="coordsTxt" style="font-size:.82rem;opacity:.75;margin-top:4px;font-variant-numeric:tabular-nums">Lat —, Lon —</div>
+      <div class="chips" style="margin-top:12px">
+        <span class="chip" id="badgeOrigen">🛰️ GPS</span>
+        <span class="chip">🌧️ <b id="cLluviaHoy">—</b></span>
+        <span class="chip">💧 <b id="cHumHoy">—</b></span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn--sol" id="btnGPS">🛰️ GPS de la vega</button>
+        <button class="btn btn--turq" id="btnManual2">🏙️ Municipio</button>
+      </div>
+      <select id="selPob" style="margin-top:12px" aria-label="Municipio">
+        <option value="">— o elige el municipio de la vega —</option>
+      </select>
+    </div>
+
+    <div class="load" id="cargando" style="display:none"><div class="spin"></div><span id="cargandoTxt">Consultando…</span></div>
+    <div class="errbox" id="error"><b>Sin conexión.</b><br><span id="errorTxt"></span> <span class="retry" id="retryLink">Reintentar</span></div>
+
+    <div class="card" id="nowCard" style="display:none">
+      <div class="sec-title"><span class="tico">⛅</span> Ahora en la vega</div>
+      <div class="now-head">
+        <div class="now-ico" id="nowIcon"></div>
+        <div class="now-main">
+          <div id="nowTemp">—</div>
+          <div id="nowDesc">—</div>
+          <div class="clima-extra" id="nowStats">&nbsp;</div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">💧 Humedad: <b id="cHum">—</b></span>
+        <span class="chip">🌬️ Viento: <b id="cViento">—</b></span>
+        <span class="chip">🌡️ Sensación: <b id="cSens">—</b></span>
+        <span class="chip">🌡️ Presión: <b id="cPres">—</b></span>
+      </div>
+    </div>
+
+    <div class="card" id="weekCard" style="display:none">
+      <div class="sec-title"><span class="tico">📅</span> 7 días — mejor día para cada labor</div>
+      <div id="listaDias"></div>
+      <div class="nota" style="margin-top:12px">
+        <b>Claves para el campo:</b> las <b>labores al campo</b> (plantar, deshijar, aplicar) piden día sin lluvia y viento bajo (&lt;20 km/h); la <b>recolección</b> prefiere mañana fresca y humedad moderada; los <b>riegos</b> se planean cuando no llueva.
+      </div>
+    </div>
+
+    <div class="card" id="bolCard">
+      <div class="sec-title"><span class="tico">🇨🇺</span> Boletín oficial INSMET</div>
+      <div id="bolTexto" style="display:none;background:rgba(0,0,0,.25);border:1px dashed rgba(255,255,255,.25);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.5;white-space:pre-wrap;max-height:280px;overflow-y:auto"></div>
+      <div class="load" id="bolLoad" style="display:none"><div class="spin"></div><span>Consultando el Centro de Pronósticos del INSMET…</span></div>
+      <div class="errbox" id="bolErr"><b>Boletín no disponible.</b><br><span id="bolErrTxt"></span></div>
+      <div class="chips" style="margin-top:10px">
+        <a class="chip" href="https://t.me/cnpinsmet" target="_blank" rel="noopener" style="text-decoration:none">📢 Telegram INSMET</a>
+        <a class="chip" href="http://www.insmet.cu" target="_blank" rel="noopener" style="text-decoration:none">🌐 insmet.cu</a>
+      </div>
+      <div style="font-size:.72rem;opacity:.6;margin-top:6px" id="bolFecha"></div>
+    </div>
+  </section>
+
+  <!-- ================= PARCELAS ================= -->
+  <section class="seccion" id="sec-parcelas">
+    <div class="card">
+      <div class="sec-title"><span class="tico">🌾</span> Registrar parcela o lote</div>
+      <label class="fl">Nombre de la parcela</label>
+      <input type="text" id="pNombre" placeholder="Ej: Vega Arriba – Lote 3">
+      <label class="fl">Tipo de tabaco</label>
+      <select id="pTipo">
+        <option value="Tapado">Tapado (bajo tela)</option>
+        <option value="Sol Ensartado">Sol Ensartado</option>
+        <option value="Sol en Palo">Sol en Palo</option>
+        <option value="Burley">Burley</option>
+        <option value="Virginia">Virginia</option>
+      </select>
+      <label class="fl">Variedad (según instructivo)</label>
+      <select id="pVar">
+        <option value="Habana 2000">Habana 2000 (resist. pata prieta)</option>
+        <option value="Corojo 2006">Corojo 2006</option>
+        <option value="Corojo 99">Corojo 99</option>
+        <option value="Criollo 98">Criollo 98</option>
+        <option value="Criollo 2010">Criollo 2010</option>
+        <option value="Habana 92">Habana 92</option>
+        <option value="SS 2006">SS 2006 (Sancti Spíritus)</option>
+        <option value="SS 96">SS 96</option>
+        <option value="BP 2004">BP 2004 (Burley)</option>
+        <option value="BP 2010">BP 2010 (Burley)</option>
+      </select>
+      <div class="row">
+        <div>
+          <label class="fl">Área (hectáreas)</label>
+          <input type="number" id="pArea" inputmode="decimal" step="0.01" min="0" placeholder="1.20">
+        </div>
+        <div>
+          <label class="fl">Fecha de plantación</label>
+          <input type="date" id="pFecha">
+        </div>
+      </div>
+      <label class="fl">Suelo / observaciones</label>
+      <input type="text" id="pSuelo" placeholder="Ej: suelo pardo, buen drenaje">
+      <button class="btn btn--hoja" id="btnAddParcela" style="width:100%;margin-top:14px">➕ Guardar parcela</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span class="tico">📋</span> Mis parcelas <span id="nPars" style="margin-left:auto;font-size:.72rem;opacity:.7"></span></div>
+      <div id="listaPars"></div>
+    </div>
+
+    <div class="card" id="cardDDT" style="display:none">
+      <div class="sec-title"><span class="tico">⏱️</span> Estado fenológico — <span id="ddtNombre"></span></div>
+      <div id="ddtInfo"></div>
+    </div>
+  </section>
+
+  <!-- ================= DIARIO ================= -->
+  <section class="seccion" id="sec-diario">
+    <div class="card">
+      <div class="sec-title"><span class="tico">📝</span> Registrar actividad del día</div>
+      <label class="fl">Parcela</label>
+      <select id="aParcela"><option value="">Primero registra una parcela</option></select>
+      <label class="fl">Actividad cultural</label>
+      <select id="aTipo">
+        <optgroup label="Preparación">
+          <option>Chapea</option><option>Rotura</option><option>Mullido</option><option>Cruce</option>
+          <option>Alistamiento</option><option>Surcado</option><option>Cantero / semillero</option>
+          <option>Siembra de semilla (riega)</option><option>Inmersión Bayfolan Forte</option>
+        </optgroup>
+        <optgroup label="Plantación">
+          <option>Trasplante (plantación)</option><option>Replante / retrasplante</option><option>Tape de palito</option><option>Aporque</option>
+        </optgroup>
+        <optgroup label="Atenciones">
+          <option>Riego</option><option>Fertilización base</option><option>Fertilización nitrogenada</option>
+          <option>Microelementos foliares</option><option>Nitrato de magnesio</option><option>Desbotone</option>
+          <option>Deshije</option><option>Labor de cultivo (cava)</option><option>Control fitosanitario</option>
+        </optgroup>
+        <optgroup label="Cosecha y cura">
+          <option>Recolección (corte)</option><option>Ensarte</option><option>Entrada a casa de cura</option>
+          <option>Zafado</option><option>Entrega al taller de beneficio</option>
+        </optgroup>
+        <optgroup label="Diagnóstico">
+          <option>Medición SPAD/clorofila</option><option>Muestreo nitratos/osmótica</option><option>Revisión de manchas</option>
+        </optgroup>
+        <optgroup label="Otros">
+          <option>Otra labor</option>
+        </optgroup>
+      </select>
+      <div class="row">
+        <div>
+          <label class="fl">Fecha</label>
+          <input type="date" id="aFecha">
+        </div>
+        <div>
+          <label class="fl">Hora</label>
+          <input type="time" id="aHora">
+        </div>
+      </div>
+      <label class="fl">Producto / dosis (opcional)</label>
+      <input type="text" id="aProducto" placeholder="Ej: 5-12-6-2,6 · 160 kg/ha N · mochila 16 L">
+      <div class="row">
+        <div>
+          <label class="fl">Cant. / área</label>
+          <input type="number" id="aCant" inputmode="decimal" step="any" placeholder="0">
+        </div>
+        <div>
+          <label class="fl">Unidad</label>
+          <select id="aUnidad">
+            <option>ha</option><option>millar de plantas</option><option>mochilas</option><option>kg</option>
+            <option>L</option><option>cujes</option><option>manos</option><option>SPAD</option><option>ppm</option>
+          </select>
+        </div>
+      </div>
+      <label class="fl">Notas del campo</label>
+      <textarea id="aNotas" placeholder="Condiciones del día, estado del cultivo, incidencia de plagas, lluvia caída…"></textarea>
+      <label class="fl">Resultado de medición (SPAD / ppm) — opcional</label>
+      <div class="row">
+        <div><input type="number" id="aSpad" inputmode="decimal" step="any" placeholder="SPAD prom."></div>
+        <div><input type="number" id="aNitrato" inputmode="decimal" step="any" placeholder="Nitratos ppm"></div>
+      </div>
+      <label class="fl" style="display:flex;align-items:center;gap:8px;margin-top:12px">
+        <input type="checkbox" id="aCapturarPos" style="width:auto"> Adjuntar posición GPS a esta actividad
+      </label>
+      <label class="fl" style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="aCapturarClima" style="width:auto"> Adjuntar clima del momento (temp/humedad/lluvia)
+      </label>
+      <button class="btn btn--hoja" id="btnAddAct" style="width:100%;margin-top:14px">➕ Guardar actividad</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span class="tico">📔</span> Diario de actividades <span id="nActs" style="margin-left:auto;font-size:.72rem;opacity:.7"></span></div>
+      <div class="tabla-wrap"><table id="tablaActs" style="min-width:520px"><thead><tr><th>Fecha</th><th>Parcela</th><th>Actividad</th><th>Detalle</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span class="tico">📷</span> Evidencia fotográfica</div>
+      <p style="font-size:.82rem;opacity:.85;margin-bottom:10px">Toma fotos de las hojas, manchas, suelo o labores. Cada foto se guarda con fecha y la parcela seleccionada, para que la Estación Experimental tenga la evidencia del estado real del cultivo.</p>
+      <div class="row">
+        <select id="fParcela" style="flex:1.4"><option value="">Parcela (opcional)</option></select>
+        <input type="text" id="fEtiqueta" placeholder="Etiqueta: hoja, mancha…" style="flex:1">
+      </div>
+      <label class="fl">Nota de la foto</label>
+      <input type="text" id="fNota" placeholder="Ej: mancha en 2do centro fino, hoja 12">
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn--hoja" id="btnFoto" style="flex:1.6">📷 Tomar / adjuntar foto</button>
+        <input type="file" id="fInput" accept="image/*" capture="environment" style="flex:1;display:none">
+      </div>
+      <div class="galeria" id="galeria"></div>
+    </div>
+  </section>
+
+  <!-- ================= GUÍA ================= -->
+  <section class="seccion" id="sec-guia">
+    <div class="card">
+      <div class="sec-title"><span class="tico">📖</span> Instructivo Técnico 2012 — resumen de campo</div>
+      <p style="font-size:.85rem;opacity:.9">Extracto del “Instructivo Técnico para el Cultivo del Tabaco en Cuba, 2012” (Instituto de Investigaciones del Tabaco / TABACUBA / MINAG). Lo esencial de cada fase para consultarlo a pie de surco.</p>
+    </div>
+    <div id="guiaContent"></div>
+  </section>
+
+  <!-- ================= DATOS ================= -->
+  <section class="seccion" id="sec-datos">
+    <div class="card">
+      <div class="sec-title"><span class="tico">📊</span> Resumen de la zafra</div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title"><span class="tico">📤</span> Exportar para la Estación Experimental</div>
+      <p style="font-size:.85rem;opacity:.9;margin-bottom:12px">Genera un archivo CSV con todas las parcelas, actividades, mediciones (SPAD, nitratos) y clima registrado. Ese es el dato que los científicos necesitan para investigar las causas de las manchas en el beneficio.</p>
+      <div class="row">
+        <button class="btn btn--sol" id="btnCSV" style="flex:1">📄 Exportar CSV</button>
+        <button class="btn btn--turq" id="btnJSON" style="flex:1">🧾 Exportar JSON</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn--mini" id="btnCompartir" style="flex:1;background:rgba(255,255,255,.12);color:#fff">📤 Compartir (WhatsApp/correo)</button>
+      </div>
+      <div id="exportMsg" style="font-size:.78rem;opacity:.75;margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title"><span class="tico">🗑️</span> Datos</div>
+      <p style="font-size:.82rem;opacity:.85">Todo se guarda en este teléfono (almacenamiento local). Al exportarCSV obtiene respaldo. Borrar es definitivo.</p>
+      <button class="btn btn--peligro btn--mini" id="btnBorrar">Borrar todos los datos</button>
+    </div>
+  </section>
+
+  <footer>
+    Basado en el Instructivo Técnico para el Cultivo del Tabaco en Cuba (2012), Instituto de Investigaciones del Tabaco · Clima: Open-Meteo · Boletín: INSMET<br>
+    VegaTabaco · v1.0 · <span id="verTxt2">hecho para los productores cubanos</span>
+  </footer>
+</div>
+
+<nav class="tabs">
+  <button data-tab="clima" class="act"><span class="tico">⛅</span>Clima</button>
+  <button data-tab="parcelas"><span class="tico">🌾</span>Parcelas</button>
+  <button data-tab="diario"><span class="tico">📝</span>Diario</button>
+  <button data-tab="guia"><span class="tico">📖</span>Guía</button>
+  <button data-tab="datos"><span class="tico">📊</span>Datos</button>
+</nav>
+<script>
+'use strict';
+/* =========================================================
+   VegaTabaco — Registro del cultivo de tabaco (Cuba)
+   - Clima: Open-Meteo por coordenadas GPS + boletín INSMET
+   - Parcelas, diario de actividades, guía técnica (Instructivo 2012)
+   - Exportación CSV/JSON para la Estación Experimental
+   Todo se guarda en localStorage. Sin servidores.
+   ========================================================= */
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function fmt(n, dec=1){ return (n===null||n===undefined||isNaN(n)) ? '—' : (+n).toFixed(dec).replace('.',','); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function distanciaKm(a,b,c,d){
+  const R=6371, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180;
+  const x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+const DIAS_SEM = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fechaCorta(d){ return `${DIAS_SEM[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; }
+function hoyISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+// ---------- Municipios (para el clima de la vega) ----------
+const MUNICIPIOS = {
+ 'Pinar del Río':[['Pinar del Río',22.417,-83.683],['Consolación del Sur',22.500,-83.517],['Viñales',22.617,-83.717],['San Juan y Martínez',22.333,-83.850],['Sandino',22.000,-84.233],['Guane',22.117,-83.917],['Los Palacios',22.283,-83.417],['Mantua',22.283,-84.000],['Minas de Matahambre',22.633,-83.983],['San Luis',22.300,-83.033]],
+ 'Artemisa':[['Artemisa',22.817,-82.783],['San Antonio de los Baños',22.700,-82.500],['Candelaria',22.733,-82.100],['Guanajay',22.900,-82.683],['San Cristóbal',22.700,-83.050],['Mariel',22.983,-82.167],['Bauta',23.033,-82.550],['Güira de Melena',22.800,-82.317],['Alquízar',22.817,-82.600],['Bahía Honda',22.950,-83.150],['Caimito',22.983,-82.450]],
+ 'La Habana':[['Habana Vieja',23.133,-82.367],['Centro Habana',23.138,-82.360],['Playa',23.100,-82.433],['Marianao',23.083,-82.367],['La Lisa',23.050,-82.467],['Boyeros',23.017,-82.417],['Arroyo Naranjo',23.067,-82.383],['Cotorro',23.083,-82.350]],
+ 'Mayabeque':[['San José de las Lajas',22.967,-82.167],['Bejucal',22.933,-82.100],['Jaruco',23.100,-82.100],['Santa Cruz del Norte',23.150,-81.950],['Madruga',22.917,-81.900],['Nueva Paz',22.750,-81.950],['San Nicolás',22.733,-81.900],['Quivicán',22.800,-82.083],['Güines',22.833,-82.033],['Melena del Sur',22.783,-81.883],['Batabanó',22.617,-82.283]],
+ 'Matanzas':[['Matanzas',23.050,-81.567],['Varadero',23.183,-81.283],['Cárdenas',23.033,-81.200],['Colón',22.717,-80.950],['Jovellanos',22.800,-81.100],['Jagüey Grande',22.500,-81.133],['Unión de Reyes',22.800,-81.533],['Perico',22.783,-81.233],['Calimete',22.567,-81.283],['Los Arabos',22.867,-80.933]],
+ 'Villa Clara':[['Santa Clara',22.400,-79.967],['Placetas',22.267,-79.650],['Camajuani',22.500,-79.750],['Remedios',22.483,-79.550],['Caibarién',22.500,-79.467],['Sagua la Grande',22.800,-80.083],['Ranchuelo',22.367,-79.867],['Manicaragua',22.150,-79.933],['Santo Domingo',22.683,-79.900],['Encrucijada',22.617,-79.867]],
+ 'Cienfuegos':[['Cienfuegos',22.150,-80.450],['Cumanayagua',22.067,-80.100],['Palmira',22.250,-80.317],['Cruces',22.333,-80.133],['Rodas',22.333,-80.550],['Abreus',22.283,-80.117],['Aguada de Pasajeros',22.383,-80.850],['Lajas',22.200,-79.933]],
+ 'Sancti Spíritus':[['Sancti Spíritus',21.933,-79.450],['Trinidad',21.800,-79.983],['Cabaiguán',22.083,-79.500],['Yaguajay',22.167,-79.200],['Jatibonico',21.583,-79.200],['Taguasco',21.883,-79.283],['Fomento',21.850,-79.317],['Zaza del Medio',21.950,-79.517]],
+ 'Ciego de Ávila':[['Ciego de Ávila',21.783,-78.767],['Morón',22.117,-78.633],['Florencia',22.000,-78.983],['Chambas',22.200,-78.867],['Bolivia',21.933,-78.900],['Primero de Enero',21.867,-78.700],['Majagua',21.900,-78.733],['Venezuela',21.750,-78.633]],
+ 'Camagüey':[['Camagüey',21.383,-77.917],['Florida',21.500,-77.850],['Nuevitas',21.567,-77.267],['Guáimaro',21.517,-77.333],['Sibanicú',21.233,-77.500],['Vertientes',21.200,-77.950],['Santa Cruz del Sur',21.033,-77.983],['Esmeralda',21.850,-77.050],['Minas',21.517,-77.617],['Céspedes',21.667,-78.317]],
+ 'Las Tunas':[['Las Tunas',20.967,-77.300],['Puerto Padre',21.050,-76.150],['Manatí',21.300,-77.133],['Jobabo',20.950,-77.250],['Amancio',20.800,-77.283],['Colombia',20.667,-77.400],['Jesús Menéndez',21.150,-76.850],['Majibacoa',21.133,-77.100]],
+ 'Holguín':[['Holguín',20.883,-76.267],['Banes',20.883,-75.617],['Gibara',21.077,-76.133],['Moa',20.650,-74.950],['Mayarí',20.483,-75.833],['Cueto',20.850,-76.300],['Báguanos',20.867,-76.050],['Urbano Noris',20.700,-76.250],['Calixto García',20.967,-76.400],['Rafael Freire',20.950,-76.133]],
+ 'Granma':[['Bayamo',20.383,-76.633],['Manzanillo',20.483,-77.117],['Jiguaní',20.433,-76.383],['Bartolomé Masó',20.133,-76.633],['Guisa',20.300,-76.500],['Cauto Cristo',20.983,-76.600],['Río Cauto',20.533,-76.933],['Yara',20.283,-76.950],['Media Luna',20.233,-77.233],['Niquero',19.983,-77.583],['Pilón',19.900,-77.317],['Campechuela',20.250,-77.283]],
+ 'Santiago de Cuba':[['Santiago de Cuba',20.017,-75.817],['Palma Soriano',20.217,-76.000],['San Luis',20.183,-75.850],['Contramaestre',20.300,-76.250],['Songo-La Maya',20.100,-75.650],['El Cobre',20.033,-75.950],['Guamá',19.933,-75.767],['Segundo Frente',20.150,-75.667],['Tercer Frente',20.250,-75.583]],
+ 'Guantánamo':[['Guantánamo',20.133,-75.217],['Baracoa',20.350,-74.500],['El Salvador',20.517,-75.067],['Caimanera',19.983,-75.100],['Yateras',20.300,-75.117],['Maisí',20.250,-74.150],['Manuel Tames',20.067,-75.183],['Imías',20.100,-74.667],['San Antonio del Sur',20.183,-74.833],['Niceto Pérez',20.100,-75.283]],
+ 'Isla de la Juventud':[['Nueva Gerona',21.883,-82.717]]
+};
+
+// ---------- Códigos WMO ----------
+const WMO = {
+ 0:['Cielo despejado','sun'],1:['Casi despejado','sun'],2:['Parcialmente nublado','partsun'],3:['Nublado','cloud'],
+ 45:['Niebla','fog'],48:['Niebla+escarcha','fog'],
+ 51:['Llovizna ligera','drizzle'],53:['Llovizna','drizzle'],55:['Llovizna intensa','drizzle'],
+ 61:['Lluvia ligera','rain'],63:['Lluvia','rain'],65:['Lluvia fuerte','rain'],
+ 80:['Chubascos ligeros','rain'],81:['Chubascos','rain'],82:['Chubascos fuertes','rain'],
+ 95:['Tormenta','storm'],96:['Tormenta+granizo','storm'],99:['Tormenta fuerte','storm']
+};
+function wmoDesc(c){ return (WMO[c]||['Variable','partsun'])[0]; }
+function wmoIco(c){ return (WMO[c]||['Variable','partsun'])[1]; }
+
+// ---------- Iconos SVG INLINE (no <img data:>) — compatibilidad total ----------
+const ICOS = {
+ sun:'<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="13" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l5.7 5.7M45.3 45.3L51 51M51 13l-5.7 5.7M18.7 45.3L13 51"/></g></svg>',
+ moon:'<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M42 8a26 26 0 1 0 14 46A24 24 0 0 1 42 8z" fill="#e8f4ff"/></svg>',
+ partsun:'<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="24" cy="24" r="11" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9 9l4.3 4.3M34.7 34.7L39 39"/></g><path d="M18 50a12 12 0 0 1 1.6-23.8 16 16 0 0 1 30.6 4.7A12.5 12.5 0 0 1 58 50z" fill="#d7e9f5"/></svg>',
+ cloud:'<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 50a13 13 0 0 1 1.7-25.7 17 17 0 0 1 32.5-5A13.5 13.5 0 0 1 58 50z" fill="#c3d9e8"/></svg>',
+ rain:'<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 44a13 13 0 0 1 1.7-25.7 17 17 0 0 1 32.5-5A13.5 13.5 0 0 1 58 44z" fill="#c3d9e8"/><g stroke="#4aa3df" stroke-width="4" stroke-linecap="round"><path d="M20 50l-3 8M31 50l-3 8M42 50l-3 8M53 50l-3 8"/></g></svg>',
+ drizzle:'<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 44a13 13 0 0 1 1.7-25.7 17 17 0 0 1 32.5-5A13.5 13.5 0 0 1 58 44z" fill="#c3d9e8"/><g stroke="#7fb8dd" stroke-width="3" stroke-linecap="round"><path d="M22 50l-2 6M32 50l-2 6M42 50l-2 6"/></g></svg>',
+ storm:'<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 42a13 13 0 0 1 1.7-25.7 17 17 0 0 1 32.5-5A13.5 13.5 0 0 1 58 42z" fill="#9ab8cc"/><path d="M30 46l-8 10h6l-3 8 12-12h-7l4-6z" fill="#ffd23f"/></svg>',
+ fog:'<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 36a13 13 0 0 1 1.7-25.7 17 17 0 0 1 32.5-5A13.5 13.5 0 0 1 58 36z" fill="#c3d9e8"/><g stroke="#9ec9dd" stroke-width="4" stroke-linecap="round"><path d="M12 46h40M18 54h28"/></g></svg>'
+};
+function icoSVG(code, esNoche){
+  const k = wmoIco(code);
+  if(k==='sun' && esNoche) return ICOS.moon;
+  return ICOS[k] || ICOS.partsun;
+}
+const RUMBO = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+function rumbo(deg){ return RUMBO[Math.round(((deg%360)/22.5))%16]; }
+
+// ---------- Estado ----------
+let POS = null, DATOS = null;
+let DB = { parcelas: [], acts: [], fotos: [] };
+const DB_KEY = 'vegatabaco_v1';
+
+function cargarDB(){
+  try{ const s = localStorage.getItem(DB_KEY); if(s) DB = JSON.parse(s); }catch(e){}
+  if(!DB.parcelas) DB.parcelas=[]; if(!DB.acts) DB.acts=[]; if(!DB.fotos) DB.fotos=[];
+}
+function guardarDB(){ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+</script>
+<script>
+/* ============ CLIMA (GPS + Open-Meteo + INSMET) ============ */
+
+function pedirGPS(){
+  if(!('geolocation' in navigator)){
+    mostrarError('Este teléfono no soporta geolocalización. Elige el municipio de la vega en la lista.');
+    return;
+  }
+  setCargando(true, 'Conectando con el satélite… (puede pedir permiso)');
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const {latitude:lat, longitude:lon, accuracy} = pos.coords;
+      POS = {lat, lon, nombre:null, origen:'gps', precision:accuracy};
+      localStorage.setItem('vegatabaco_ubi', JSON.stringify(POS));
+      await Promise.all([cargarClima(), cargarBoletin()]);
+    },
+    err => {
+      const msgs = {1:'Permiso de ubicación denegado. Actívalo en Ajustes o elige el municipio de la vega.',
+                    2:'La posición no está disponible (sin señal GPS). Prueba en exteriores o elige el municipio.',
+                    3:'El satélite tardó demasiado. Muévete a un lugar despejado o elige el municipio.'};
+      mostrarError(msgs[err.code] || 'No se pudo obtener la posición GPS.');
+      setCargando(false);
+    },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:60000}
+  );
+}
+
+async function cargarClima(){
+  if(!POS) return;
+  setCargando(true, 'Recibiendo el parte del tiempo…');
+  ocultarError();
+  const url = 'https://api.open-meteo.com/v1/forecast'
+    + '?latitude=' + POS.lat.toFixed(4) + '&longitude=' + POS.lon.toFixed(4)
+    + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl'
+    + '&hourly=temperature_2m,precipitation_probability,weather_code,is_day,relative_humidity_2m,wind_speed_10m'
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
+    + '&timezone=America%2FHavana&forecast_days=7';
+  try{
+    let ultima = null;
+    for(let i=0;i<3;i++){
+      try{
+        const r = await fetch(url);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        DATOS = await r.json();
+        pintarClima();
+        setCargando(false);
+        return;
+      }catch(e){ ultima = e; await sleep(1200*(i+1)); }
+    }
+    throw ultima;
+  }catch(e){
+    mostrarError('No se pudo bajar el pronóstico ('+(e.message||e)+'). Revisa los datos móviles y reintenta.');
+    setCargando(false);
+  }
+}
+
+function lugarCercano(){
+  if(!POS) return null;
+  let mejor=null, dMin=1e9;
+  for(const prov in MUNICIPIOS){
+    for(const m of MUNICIPIOS[prov]){
+      const d = distanciaKm(POS.lat,POS.lon,m[1],m[2]);
+      if(d<dMin){ dMin=d; mejor={prov, mun:m[0]}; }
+    }
+  }
+  return (mejor && dMin<60) ? {...mejor, km:dMin} : null;
+}
+
+function pintarClima(){
+  if(!DATOS || !POS) return;
+  const c = DATOS.current;
+  const cerca = lugarCercano();
+  const nombreLugar = POS.origen==='gps'
+    ? (cerca ? `${cerca.mun} (${cerca.prov})` : 'Tu vega (GPS)')
+    : (POS.nombre || 'Ubicación elegida');
+  $('bigPlace').textContent = nombreLugar;
+  $('ubiDetalle').textContent = POS.origen==='gps' ? 'Posición del satélite GPS' : 'Municipio seleccionado';
+  $('coordsTxt').textContent = `Lat ${POS.lat.toFixed(4)}° · Lon ${POS.lon.toFixed(4)}°` + (POS.precision ? ` · ±${fmt(POS.precision,0)} m` : '');
+  $('badgeOrigen').textContent = (POS.origen==='gps' ? '🛰️ GPS' : '🏙️ ') + ' ' + (POS.origen==='gps' ? '' : POS.nombre||'');
+
+  const esNoche = (c.is_day===0) || (()=>{ const t=new Date().getHours(); return t<6||t>=19; })();
+  // icono SVG INLINE (arreglo de las imágenes que no cargaban)
+  $('nowIcon').innerHTML = icoSVG(c.weather_code, esNoche);
+  $('nowTemp').textContent = fmt(c.temperature_2m,0) + '°C';
+  $('nowDesc').textContent = wmoDesc(c.weather_code);
+  $('nowStats').textContent = `Viento ${fmt(c.wind_speed_10m,0)} km/h ${rumbo(c.wind_direction_10m)} · ${new Date().toLocaleTimeString('es-CU',{hour:'2-digit',minute:'2-digit'})}`;
+  $('cHum').textContent = fmt(c.relative_humidity_2m,0)+'%';
+  $('cViento').textContent = fmt(c.wind_speed_10m,0)+' km/h';
+  $('cSens').textContent = fmt(c.apparent_temperature,0)+'°C';
+  $('cPres').textContent = fmt(c.pressure_msl,0)+' hPa';
+
+  // 7 días con recomendación de labor
+  const filas = $('listaDias'); filas.innerHTML='';
+  DATOS.daily.time.forEach((diaISO, i)=>{
+    const d = new Date(diaISO+'T12:00:00');
+    const mn = DATOS.daily.temperature_2m_min[i], mx = DATOS.daily.temperature_2m_max[i];
+    const lluvia = DATOS.daily.precipitation_probability_max[i];
+    const viento = DATOS.daily.wind_speed_10m_max[i];
+    const mm = DATOS.daily.precipitation_sum[i];
+    let rec, cls;
+    if((lluvia||0) < 30 && (viento||0) < 25){ rec='✅ Buen día para labores al campo'; cls='tag--hecho'; }
+    else if((lluvia||0) < 60){ rec='⚠️ LLuvia posible: no aplicar productos'; cls='tag--pend'; }
+    else { rec='🌧️ Lluvia: día para zarandeo/riego no'; cls='tag--hoy'; }
+    const el = document.createElement('div');
+    el.className='dia';
+    el.style.cssText = 'display:grid;grid-template-columns:92px 44px 1fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed rgba(255,255,255,.14)';
+    el.innerHTML = `
+      <div><div style="font-weight:800;font-size:.9rem">${i===0?'Hoy':(i===1?'Mañana':DIAS_SEM[d.getDay()])}</div>
+      <div style="font-size:.66rem;opacity:.6">${d.getDate()} ${MESES[d.getMonth()]}</div></div>
+      <div style="width:44px;height:44px">${icoSVG(DATOS.daily.weather_code[i],false)}</div>
+      <div style="min-width:0">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;font-weight:700"><span>${fmt(mn,0)}° / ${fmt(mx,0)}°</span><span>💧${lluvia??'—'}% · 🌬️${fmt(viento,0)}</span></div>
+        <div style="font-size:.7rem;opacity:.85;margin-top:2px">${fmt(mm,1)} mm · ${wmoDesc(DATOS.daily.weather_code[i])}</div>
+        <span class="tag ${cls}" style="margin-top:4px">${rec}</span>
+      </div>`;
+    filas.appendChild(el);
+  });
+  // resumen chips
+  $('cLluviaHoy').textContent = (DATOS.daily.precipitation_sum[0]!=null ? fmt(DATOS.daily.precipitation_sum[0],1)+' mm hoy' : '—');
+  $('cHumHoy').textContent = fmt(DATOS.hourly.relative_humidity_2m[new Date().getHours()] ?? c.relative_humidity_2m,0)+'% ahora';
+  $('nowCard').style.display='block';
+  $('weekCard').style.display='block';
+  $('subtitulo').textContent = `${nombreLugar} · clima al día`;
+}
+
+// ---------- Boletín INSMET (espejo público del CNP en Telegram vía proxy) ----------
+async function cargarBoletin(){
+  $('bolLoad').style.display='flex';
+  $('bolErr').style.display='none';
+  const CANAL = 'https://t.me/s/cnpinsmet';
+  const PROXIES = [
+    u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+    u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u),
+    u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+    u => u
+  ];
+  let html='';
+  outer:
+  for(let p=0; p<PROXIES.length; p++){
+    for(let i=0; i<2; i++){
+      try{
+        const r = await fetch(PROXIES[p](CANAL), {redirect:'follow'});
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        let t = await r.text();
+        if(p===1){ try{ t = JSON.parse(t).contents; }catch(_){} }
+        if(t && t.includes('tgme_widget_message_text')){ html = t; break outer; }
+        throw new Error('formato inesperado');
+      }catch(e){ await sleep(900*(i+1)); }
+    }
+  }
+  if(!html){
+    $('bolLoad').style.display='none';
+    $('bolErr').style.display='block';
+    $('bolErrTxt').textContent = 'El espejo público no respondió. Ábrelo con los enlaces de abajo o pulsa el clima de nuevo.';
+    return;
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const msgs = [...doc.querySelectorAll('.tgme_widget_message')].map(m=>{
+    const tEl = m.querySelector('.tgme_widget_message_text');
+    const timeEl = m.querySelector('time[datetime]');
+    return tEl && timeEl ? {texto: tEl.textContent.trim(), fecha: new Date(timeEl.getAttribute('datetime'))} : null;
+  }).filter(Boolean).filter(m=>m.texto.length>120);
+  if(!msgs.length){ $('bolLoad').style.display='none'; $('bolErr').style.display='block'; return; }
+  $('bolTexto').textContent = msgs[0].texto;
+  $('bolFecha').textContent = 'Publicado: ' + msgs[0].fecha.toLocaleString('es-CU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  $('bolTexto').style.display='block';
+  $('bolLoad').style.display='none';
+}
+
+function setCargando(on, txt){ $('cargando').style.display = on?'flex':'none'; if(txt) $('cargandoTxt').textContent = txt; }
+function mostrarError(t){ $('error').style.display='block'; $('errorTxt').innerHTML = t; }
+function ocultarError(){ $('error').style.display='none'; }
+</script>
+<script>
+/* ============ PARCELAS + DIARIO + FENOLÓGICO ============ */
+
+const FENOLOGIA = [
+ {d:0, t:'Día 0', act:'Trasplante', nota:'Plantar tras mojar el surco. Posturas sanas, clorofila >37 SPAD, raíces con Bayfolan Forte 6 mL/L durante 1 min.'},
+ {d:3, t:'Día 3-4', act:'Replante + riego vivo', nota:'Replante a los 3-4 días con el primer riego ligero “vivo”.'},
+ {d:8, t:'Día 8-10', act:'Fertilización 40% + microelementos', nota:'Aplicar 40% de la dosis de fertilizante. 1ª aplicación de microelementos foliares. Opcional nitrato de amonio (2 kg/millar plantas).'},
+ {d:10, t:'Día 10', act:'Replante 2', nota:'Segundo replante a los 8-10 días si es necesario (10-15% de plantas de reserva).'},
+ {d:15, t:'Día 15', act:'Medición SPAD', nota:'Determinar contenido de clorofila (SPAD-502) en 15-20 plantas al azar por diagonal. Umbral 42 SPAD.'},
+ {d:18, t:'Día 18-20', act:'Fertilización 60%', nota:'Aplicar el 60% restante del fertilizante base.'},
+ {d:21, t:'Día 21', act:'Medición SPAD', nota:'Umbral 45 SPAD. Si es menor: aspersión de nitrato de magnesio 100 g/mochila 16 L.'},
+ {d:28, t:'Día 28', act:'Medición SPAD + labores', nota:'Umbral 40 SPAD. Si es menor: 130 g/mochila 16 L. Labores de cultivo tras riegos o lluvias.'},
+ {d:30, t:'Día 30-35', act:'Desbotone', nota:'Desbotonar a la caja en 2-3 pases desde los 30-35 DDT, hasta 16-18 hojas por planta.'},
+ {d:35, t:'Día 35-38', act:'Recolección “mañanitas”', nota:'Recolectar las hojas mañanitas a los 35-38 DDT o eliminarlas en el aporque.'},
+ {d:39, t:'Día 39', act:'Medición SPAD', nota:'Umbral 43 SPAD. Revisión por golpe de ozono y sanear plantas con pata prieta/erwinia.'},
+ {d:40, t:'Día 40+', act:'Deshije continuo', nota:'Todos los deshijes necesarios antes de que los hijos sobrepasen 5 cm.'},
+ {d:42, t:'Día 42-45', act:'1ª recolección', nota:'Habana-92/2000: Libre de Pie 42-45 DDT · Corojo-99: 50-53 · Criollo-2010: 52-54. Revisar madurez técnica (SPAD 0-6 en >60% hojas).'},
+ {d:47, t:'Día 47-50', act:'Recolección Uno y Medio', nota:'Habana: 47-50 DDT · Corojo: 53-56 · Criollo: 55-57.'},
+ {d:53, t:'Día 53-55', act:'1er Centro Ligero', nota:'Habana: 53-55 · Corojo: 56-59 · Criollo: 58-60. Nitratos en savia 200-500 ppm; osmótica 420-490 mOsm/kg.'},
+ {d:56, t:'Día 56-59', act:'2do Centro Ligero', nota:'Habana: 56-59 · Corojo: 60-63 · Criollo: 62-64.'},
+ {d:60, t:'Día 60-63', act:'1er Centro Fino', nota:'Habana: 60-63 · Corojo: 64-66 · Criollo: 68-70. Evitar recolectar al mediodía con golpe de ozono.'},
+ {d:64, t:'Día 64-66', act:'2do Centro Fino', nota:'Habana: 64-66 · Corojo: 68-70 · Criollo: 74-76. Comprobar resistencia al estrés (clorofila ≥ requerimiento mínimo).'},
+ {d:67, t:'Día 67-69', act:'Centro Gordo', nota:'Habana: 67-69 · Corojo: 73-75 · Criollo: 81-83.'},
+ {d:70, t:'Día 70-72', act:'Corona', nota:'Habana: 70-72 · Corojo: 78-80 · Criollo: 87-89. Residuos de cosecha fuera en 5 días.'},
+ {d:90, t:'Día 90', act:'Zafado', nota:'Zafar mañanitas 35 días; libre de pie/un y medio/centro ligero 45 días; centro fino 50; centro gordo 55; corona 60. HR 70-80% y hoja 17-19%.'}
+];
+
+function pintarParcelas(){
+  const cont = $('listaPars');
+  if(!DB.parcelas.length){
+    cont.innerHTML = `<div class="vacio"><div class="vic">🌾</div><p>Aún no hay parcelas registradas.<br>Crea la primera arriba con su nombre, tipo de tabaco y fecha de plantación.</p></div>`;
+    $('nPars').textContent = '';
+    $('cardDDT').style.display='none';
+  } else {
+    cont.innerHTML = DB.parcelas.map((p,i)=>`
+      <div class="item">
+        <div class="iculo">🌾</div>
+        <div class="cuerpo">
+          <div class="titulo">${esc(p.nombre)} <span class="tag tag--pend">${esc(p.tipo)}</span></div>
+          <div class="sub">${esc(p.variedad)} · ${fmt(p.area,2)} ha · plantada ${p.fecha||'—'}</div>
+          ${p.suelo?`<div class="sub" style="opacity:.6">${esc(p.suelo)}</div>`:''}
+          <div class="acciones">
+            <button class="btn btn--mini btn--turq" onclick="selParcela(${i})">⏱️ Ver estado</button>
+            <button class="btn btn--mini btn--peligro" onclick="borrarParcela(${i})">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('');
+    $('nPars').textContent = DB.parcelas.length + (DB.parcelas.length===1?' parcela':' parcelas');
+  }
+  // llenar selects de parcela
+  const opts = DB.parcelas.map((p,i)=>`<option value="${i}">${esc(p.nombre)} — ${esc(p.tipo)}</option>`).join('');
+  const selA = $('aParcela'), selF = $('fParcela');
+  const keepA = selA.value, keepF = selF.value;
+  selA.innerHTML = opts || '<option value="">Primero registra una parcela</option>';
+  selF.innerHTML = '<option value="">Parcela (opcional)</option>' + opts;
+  if(keepA) selA.value = keepA; if(keepF) selF.value = keepF;
+  guardarDB();
+}
+
+function selParcela(i){ pintaDDT(i); location.hash=''; document.querySelector('[data-tab="parcelas"]').click(); $('cardDDT').scrollIntoView({behavior:'smooth'}); }
+function borrarParcela(i){ if(confirm('¿Borrar la parcela y sus registros asociados?')){ const id=DB.parcelas[i].id; DB.acts= DB.acts.filter(a=>a.parcelaId!==id); DB.parcelas.splice(i,1); pintarParcelas(); pintarActs(); pintarStats(); } }
+
+function pintaDDT(i){
+  const p = DB.parcelas[i]; if(!p) return;
+  $('ddtNombre').textContent = p.nombre;
+  const ddt = p.fecha ? Math.floor((Date.now() - new Date(p.fecha+'T12:00:00').getTime()) / 86400000) : null;
+  if(ddt===null || ddt<0){ $('ddtInfo').innerHTML = '<p style="font-size:.85rem;opacity:.8">Registra la fecha de plantación para calcular los días después del trasplante (DDT).</p>'; $('cardDDT').style.display='block'; return; }
+  // próxima actividad según instructivo
+  let prox = FENOLOGIA.filter(f=>f.d > ddt);
+  let html = `<div class="chips"><span class="chip">⏱️ <b>${ddt} DDT</b> (días desde el trasplante)</span><span class="chip">${esc(p.variedad)}</span></div>`;
+  // hitos ya vencidos (últimos 3)
+  const pasadas = FENOLOGIA.filter(f=>f.d <= ddt).slice(-3);
+  if(pasadas.length){
+    html += '<p style="font-size:.75rem;opacity:.7;margin:10px 0 4px;font-weight:700;text-transform:uppercase">Realizadas / en curso</p>' + pasadas.map(f=>`<div class="item" style="padding:8px 10px"><div class="iculo" style="font-size:1rem">✅</div><div class="cuerpo"><div class="titulo" style="font-size:.85rem">${f.t} · ${f.act}</div><div class="sub" style="font-size:.72rem">${f.nota}</div></div></div>`).join('');
+  }
+  if(prox.length){
+    html += '<p style="font-size:.75rem;opacity:.7;margin:10px 0 4px;font-weight:700;text-transform:uppercase">Próximas según el Instructivo 2012</p>' + prox.slice(0,4).map(f=>`<div class="item" style="padding:8px 10px"><div class="iculo" style="font-size:1rem">⏳</div><div class="cuerpo"><div class="titulo" style="font-size:.85rem">${f.t} · ${f.act} <span class="tag tag--hoy">en ${f.d-ddt} día(s)</span></div><div class="sub" style="font-size:.72rem">${f.nota}</div></div></div>`).join('');
+  }
+  $('ddtInfo').innerHTML = html;
+  $('cardDDT').style.display='block';
+}
+
+/* ============ ACTIVIDADES ============ */
+async function addActividad(){
+  const iPar = $('aParcela').value;
+  if(iPar==='' || iPar===null){ alert('Selecciona la parcela de la actividad (o créala en la pestaña Parcelas).'); return; }
+  const act = {
+    id: Date.now(),
+    parcelaId: DB.parcelas[+iPar].id,
+    parcelaNombre: DB.parcelas[+iPar].nombre,
+    tipo: $('aTipo').value,
+    fecha: $('aFecha').value || hoyISO(),
+    hora: $('aHora').value || new Date().toTimeString().slice(0,5),
+    producto: $('aProducto').value.trim(),
+    cantidad: $('aCant').value ? +$('aCant').value : null,
+    unidad: $('aUnidad').value,
+    notas: $('aNotas').value.trim(),
+    spad: $('aSpad').value ? +$('aSpad').value : null,
+    nitrato: $('aNitrato').value ? +$('aNitrato').value : null,
+    lat:null, lon:null, t:null, hum:null, lluvia:null
+  };
+  if($('aCapturarPos').checked && 'geolocation' in navigator){
+    try{
+      const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:8000}));
+      act.lat = +pos.coords.latitude.toFixed(5); act.lon = +pos.coords.longitude.toFixed(5);
+    }catch(e){}
+  }
+  if($('aCapturarClima').checked && DATOS && DATOS.current){
+    act.t = DATOS.current.temperature_2m;
+    act.hum = DATOS.current.relative_humidity_2m;
+    act.lluvia = DATOS.current.precipitation;
+  }
+  DB.acts.unshift(act);
+  guardarDB();
+  $('aProducto').value=''; $('aCant').value=''; $('aNotas').value=''; $('aSpad').value=''; $('aNitrato').value='';
+  pintarActs(); pintarStats();
+  alert('Actividad guardada: ' + act.tipo + ' (' + act.fecha + ')');
+}
+
+function pintarActs(){
+  const tb = document.querySelector('#tablaActs tbody');
+  if(!DB.acts.length){
+    tb.innerHTML = '<tr><td colspan="4" style="text-align:center;opacity:.7;padding:16px">Sin actividades registradas todavía.</td></tr>';
+    $('nActs').textContent=''; return;
+  }
+  tb.innerHTML = DB.acts.slice(0,60).map(a=>`
+    <tr>
+      <td style="white-space:nowrap">${a.fecha}<br><span style="opacity:.6;font-size:.7rem">${a.hora||''}</span></td>
+      <td>${esc(a.parcelaNombre||'—')}</td>
+      <td><b>${esc(a.tipo)}</b>${a.producto?`<br><span style="opacity:.7;font-size:.72rem">${esc(a.producto)}</span>`:''}
+        ${a.cantidad?`<span style="opacity:.7;font-size:.72rem"> · ${fmt(a.cantidad, a.cantidad%1?1:0)} ${esc(a.unidad||'')}</span>`:''}
+        ${a.spad?`<br><span style="font-size:.72rem">SPAD ${fmt(a.spad,1)}</span>`:''}${a.nitrato?` <span style="font-size:.72rem">· N ${fmt(a.nitrato,0)} ppm</span>`:''}
+        ${a.t!=null?`<br><span style="font-size:.72rem;opacity:.75">${fmt(a.t,0)}°C · ${fmt(a.hum,0)}%HR</span>`:''}</td>
+      <td style="font-size:.75rem;opacity:.85">${esc(a.notas||'')}${a.lat?`<br><span style="opacity:.6">📍${a.lat},${a.lon}</span>`:''}</td>
+    </tr>`).join('');
+  $('nActs').textContent = DB.acts.length + ' registros';
+}
+
+function borrarAct(id){ DB.acts = DB.acts.filter(a=>a.id!==id); guardarDB(); pintarActs(); pintarStats(); }
+</script>
+<script>
+/* ============ FOTOS + STATS + EXPORT + GUÍA ============ */
+
+function addFoto(dataURL){
+  const f = {
+    id: Date.now(),
+    parcelaId: $('fParcela').value!=='' && DB.parcelas[+$('fParcela').value] ? DB.parcelas[+$('fParcela').value].id : null,
+    etiqueta: $('fEtiqueta').value.trim(),
+    nota: $('fNota').value.trim(),
+    fecha: hoyISO(), hora: new Date().toTimeString().slice(0,5),
+    data: dataURL
+  };
+  DB.fotos.unshift(f);
+  guardarDB();
+  $('fNota').value=''; $('fEtiqueta').value='';
+  pintarFotos();
+}
+function pintarFotos(){
+  const g = $('galeria');
+  if(!DB.fotos.length){ g.innerHTML = '<p style="font-size:.8rem;opacity:.6;grid-column:1/-1">Sin fotos todavía.</p>'; return; }
+  g.innerHTML = DB.fotos.slice(0,30).map((f,i)=>`
+    <div class="gitem"><img src="${f.data}" alt="${esc(f.etiqueta)}">
+      <button title="Borrar" onclick="borrarFoto(${i})">✕</button>
+      <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:14px 6px 4px;font-size:.62rem">${f.fecha} ${esc(f.etiqueta||'')}${f.nota?' · '+esc(f.nota):''}</div>
+    </div>`).join('');
+}
+function borrarFoto(i){ if(confirm('¿Borrar esta foto?')){ DB.fotos.splice(i,1); guardarDB(); pintarFotos(); } }
+
+function cargarFotoArchivo(file){
+  const rd = new FileReader();
+  rd.onload = e => addFoto(e.target.result);
+  rd.readAsDataURL(file);
+}
+
+/* ============ STATS ============ */
+function pintarStats(){
+  const g = $('statsGrid');
+  const nPar = DB.parcelas.length;
+  const area = DB.parcelas.reduce((s,p)=>s+(+p.area||0),0);
+  const nAct = DB.acts.length;
+  const spads = DB.acts.filter(a=>a.spad!=null).map(a=>a.spad);
+  const spadProm = spads.length ? spads.reduce((x,y)=>x+y,0)/spads.length : null;
+  const conClima = DB.acts.filter(a=>a.t!=null).length;
+  g.innerHTML = `
+    <div class="stat"><div class="sv">${nPar}</div><div class="sl">Parcelas</div></div>
+    <div class="stat"><div class="sv">${fmt(area,2)}</div><div class="sl">Hectáreas</div></div>
+    <div class="stat"><div class="sv">${nAct}</div><div class="sl">Actividades</div></div>
+    <div class="stat"><div class="sv">${DB.fotos.length}</div><div class="sl">Fotos</div></div>
+    <div class="stat"><div class="sv">${spadProm!=null?fmt(spadProm,1):'—'}</div><div class="sl">SPAD prom.</div></div>
+    <div class="stat"><div class="sv">${conClima}</div><div class="sl">Con clima</div></div>`;
+}
+
+/* ============ EXPORTAR ============ */
+function csvEsc(v){
+  const s = String(v??'');
+  return /[",;\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function descargar(nombre, contenido, tipo){
+  try{
+    const blob = new Blob([contenido], {type:tipo+';charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 800);
+    return 'Archivo descargado: '+nombre;
+  }catch(e){
+    return 'No se pudo descargar aquí: '+e.message;
+  }
+}
+function exportCSV(){
+  if(!DB.acts.length && !DB.parcelas.length){ alert('No hay datos todavía para exportar.'); return; }
+  const L = [];
+  L.push('VEGATABACO - REGISTRO DEL CULTIVO - exportado '+new Date().toISOString());
+  L.push('');
+  L.push('PARCELAS');
+  L.push('id;nombre;tipo;variedad;area_ha;fecha_plantacion;suelo');
+  DB.parcelas.forEach(p=>L.push([p.id,p.nombre,p.tipo,p.variedad,p.area,p.fecha,p.suelo].map(csvEsc).join(';')));
+  L.push('');
+  L.push('ACTIVIDADES');
+  L.push('fecha;hora;parcela;actividad;producto;cantidad;unidad;spad;nitrato_ppm;temp_C;humedad_%;lluvia_mm;lat;lon;notas');
+  DB.acts.forEach(a=>L.push([a.fecha,a.hora,a.parcelaNombre,a.tipo,a.producto,a.cantidad,a.unidad,a.spad,a.nitrato,a.t,a.hum,a.lluvia,a.lat,a.lon,a.notas].map(csvEsc).join(';')));
+  L.push('');
+  L.push('FOTOS');
+  L.push('fecha;hora;parcela_id;etiqueta;nota');
+  DB.fotos.forEach(f=>L.push([f.fecha,f.hora,f.parcelaId,f.etiqueta,f.nota].map(csvEsc).join(';')));
+  const msg = descargar('vegatabaco_'+hoyISO()+'.csv', '\ufeff'+L.join('\n'), 'text/csv');
+  $('exportMsg').textContent = msg;
+}
+function exportJSON(){
+  if(!DB.acts.length && !DB.parcelas.length){ alert('No hay datos todavía para exportar.'); return; }
+  const msg = descargar('vegatabaco_'+hoyISO()+'.json', JSON.stringify({exportado:new Date().toISOString(), app:'VegaTabaco v1.0', ...DB}, null, 1), 'application/json');
+  $('exportMsg').textContent = msg;
+}
+async function compartir(){
+  if(!DB.acts.length && !DB.parcelas.length){ alert('No hay datos todavía para compartir.'); return; }
+  // resumen textual para WhatsApp/correo
+  const spads = DB.acts.filter(a=>a.spad!=null).map(a=>a.spad);
+  const spadProm = spads.length ? (spads.reduce((x,y)=>x+y,0)/spads.length).toFixed(1) : '—';
+  const txt = '*VEGATABACO* — Registro del cultivo\n'
+    + 'Parcelas: '+DB.parcelas.length+' ('+DB.parcelas.reduce((s,p)=>s+(+p.area||0),0).toFixed(2)+' ha)\n'
+    + 'Actividades: '+DB.acts.length+' · Fotos: '+DB.fotos.length+'\n'
+    + 'SPAD promedio: '+spadProm+'\n'
+    + (POS ? 'Ubicación vega: '+(POS.lat.toFixed(4)+','+POS.lon.toFixed(4))+' ('+(POS.origen==='gps'?'GPS':POS.nombre||'')+')\n' : '')
+    + '\nDetalle de actividades (últimas 15):\n'
+    + DB.acts.slice(0,15).map(a=>`- ${a.fecha} ${a.hora||''} · ${a.parcelaNombre} · ${a.tipo}${a.producto?' ('+a.producto+')':''}${a.spad?' SPAD '+a.spad:''}${a.t!=null?' · '+a.t+'°C':''}`).join('\n');
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const file = new File([blob], 'vegatabaco_'+hoyISO()+'.txt', {type:'text/plain'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({title:'VegaTabaco', text:'Registro del cultivo', files:[file]}); $('exportMsg').textContent='Compartido.'; }
+    catch(e){ $('exportMsg').textContent='Compartir cancelado.'; }
+  } else {
+    descargar('vegatabaco_'+hoyISO()+'.txt', txt, 'text/plain');
+    $('exportMsg').textContent='Se descargó el archivo .txt para enviarlo por WhatsApp/correo.';
+  }
+}
+function borrarTodo(){
+  if(confirm('¿Borrar TODAS las parcelas, actividades y fotos? Esto no se puede deshacer. Expórtalas antes.')){
+    DB = {parcelas:[], acts:[], fotos:[]};
+    guardarDB();
+    pintarParcelas(); pintarActs(); pintarFotos(); pintarStats();
+    $('exportMsg').textContent='Datos borrados.';
+  }
+}
+</script>
+<script>
+/* ============ GUÍA TÉCNICA (Instructivo 2012 — extracto de campo) ============ */
+function pintarGuia(){
+  const G = [
+   ['🌱','1. Variedades y política varietal',`
+    <p><b>Habana 2000:</b> la más resistente a la <b>pata prieta</b> (Phytophthora) y a la necrosis por ozono; resistente a Fusarium y moho azul (expresión normal); susceptible a VMT, Orobanche y cogollero. En zonas con contaminación <b>alta</b> de pata prieta en época Dic-Ene es la variedad obligada.</p>
+    <p><b>Corojo 99 / Corojo 2006:</b> para tapado y sol; los Corojo se usan en occidente según contaminación de la zona. <b>Criollo 98 / Criollo 2010:</b> tapado, según época y contaminación. <b>Habana 92, SS 2006, SS 96:</b> sol en palo en el centro-este. <b>BP 2004 / BP 2010:</b> Burley.</p>
+    <div class="nota"><b>Regla de la política varietal:</b> plantar la variedad que toca en cada época es de estricto cumplimiento; sustituirla por otra de <i>mayor</i> resistencia a pata prieta no se sanciona. Épocas: <b>Oct-Nov</b> (temprana) y <b>Dic-Ene</b> (tardía).</div>
+    <div class="tabla-wrap"><table><thead><tr><th>Contaminación pata prieta</th><th>Oct-Nov</th><th>Dic-Ene</th></tr></thead>
+    <tbody>
+    <tr><td>Ligera</td><td>Cualquiera recomendada</td><td>Según técnica</td></tr>
+    <tr><td>Media</td><td>Variedades locales</td><td>Habana 2000 u otra resistente</td></tr>
+    <tr><td>Alta</td><td>Habana 2000 / resistente</td><td>Habana 2000</td></tr>
+    </tbody></table></div>`],
+   ['🪴','2. Semillero y canteros',`
+    <p><b>Calendario de siembra (riega):</b> última decena de <b>agosto hasta el 20 de noviembre</b>.</p>
+    <p><b>Dosis de semilla:</b> 0,15–0,25 g/m² según suelo y época (0,20 g/m² arenoso con desinfección ago-oct; 0,15 g/m² en noviembre; 0,25–0,35 g/m² sin desinfección; 0,20 g/m² suelo rojo con desinfección). Corregir la dosis por poder germinativo con la fórmula X = (a×b)/c, buscando densidades de <b>500–650 plantas/m²</b>.</p>
+    <p>Embeber la semilla en agua 8 h (siembra manual con mezcla) o 14–16 h (siembra con regadera), usando las semillas del fondo. Canteros desinfestados según Sanidad Vegetal; canales de drenaje y cortavientos (maíz, crotalaria, millo).</p>
+    <p><b>Canteros tecnificados:</b> hasta 4 veces el rendimiento de posturas del método tradicional.</p>
+    <div class="tabla-wrap"><table><thead><tr><th>Fase (días)</th><th>Etapa</th><th>Frecuencia riego</th><th>Norma neta</th></tr></thead>
+    <tbody>
+    <tr><td>0–13</td><td>Siembra–germinación</td><td>2 diarios</td><td>30–50 m³/ha</td></tr>
+    <tr><td>14–17</td><td>1ª etapa crecimiento</td><td>1 diario</td><td>70–80 m³/ha</td></tr>
+    <tr><td>18–35</td><td>2ª etapa crecimiento</td><td>1 cada 2 días</td><td>100–120 m³/ha</td></tr>
+    <tr><td>35–60</td><td>Explotación</td><td>1 antes del arranque</td><td>50–60 m³/ha</td></tr>
+    </tbody></table></div>`],
+   ['🚜','3. Preparación de suelo (terreno fuerte enyerbamiento)',`
+    <div class="tabla-wrap"><table><thead><tr><th>Actividad</th><th>Implemento</th><th>Profundidad</th><th>Momento</th></tr></thead>
+    <tbody>
+    <tr><td>Chapea</td><td>Chapeadora / grada mediana</td><td>Superficial</td><td>0 días</td></tr>
+    <tr><td>Rotura</td><td>Arado vertedera/disco</td><td>15–20 cm</td><td>15–20 días</td></tr>
+    <tr><td>Mullido</td><td>Tiller</td><td>20 cm</td><td>25–30 días</td></tr>
+    <tr><td>Cruce</td><td>Multiarado</td><td>20–25 cm</td><td>35–40 días</td></tr>
+    <tr><td>Mullido 2</td><td>Tiller/multiarado</td><td>20–25 cm</td><td>45–50 días</td></tr>
+    <tr><td>Alistamiento</td><td>Tiller ligero</td><td>—</td><td>Antes del surcado</td></tr>
+    <tr><td>Surcado</td><td>Arado criollo/KPN</td><td>10–15 cm</td><td>50–60 días</td></tr>
+    </tbody></table></div>
+    <p>Con enyerbamiento ligero se mantienen las mismas labores excepto la chapea.</p>`],
+   ['🌿','4. Plantación',`
+    <p><b>Época óptima: 20 de octubre al 30 de noviembre</b>. Evitar plantar después del 20 de diciembre. Plantaciones 20-oct a 10-nov son las menos afectadas por ozono en la recolección.</p>
+    <p><b>Marco:</b> tradicional 35 cm entre plantas × 84 cm entre surcos (32 000 plantas/ha). <b>Doble hilera (a generalizar):</b> 35 cm entre plantas alternando camellón de 40 cm con otro de 1 m (38 000 plantas/ha, +21% de plantas, ~50% menos daños mecánicos a la hoja). En pendiente >2%, surcar en contorno.</p>
+    <p><b>Inmersión de raíces:</b> Bayfolan Forte 6 mL/L de agua, 1 minuto — reduce la adaptación y mejora la clorofila.</p>
+    <p><b>Replante:</b> a los 3–4 días (primer riego vivo) y segundo a los 8–10 días; reservar 10–15% de posturas (surco doble por cada 6 sencillos hasta el 30-nov).</p>
+    <p><b>Humus de lombriz:</b> mínimo 6 t/ha al surco antes del tape de palito (verificar que no traiga herbicida Potreron).</p>`],
+   ['💧','5. Fertilización y nutrición',`
+    <p><b>Base:</b> 40% de la dosis a los 8–10 DDT y 60% a los 18–20 DDT. N 50% amoniacal + 50% nítrico; dosis cercana a <b>160 kg/ha de N</b> para dejar en cosecha 200–500 ppm de nitrato en savia.</p>
+    <p><b>Complementos:</b> nitrato de amonio hasta 30 DDT (2 kg/millar de plantas) o nitrato de potasio hasta 40 DDT (4–6 kg/millar). Tres aplicaciones de microelementos (10 y 20 DDT y tras el desbotonado).</p>
+    <p><b>Clorofila SPAD-502</b> en 15–20 plantas por diagonal: medir a los <b>15, 21, 28 y 39 DDT</b>; umbrales <b>42, 45, 40 y 43 SPAD</b>. Si el valor es menor: nitrato de magnesio foliar, 100 g/mochila de 16 L (fases 15–27 DDT) o 130 g/mochila 16 L (28–39 DDT).</p>
+    <div class="nota"><b>El dato clave para las manchas:</b> hojas con nitratos &lt;200 ppm tienden a pudriciones/oscurecimiento del paño; &gt;500 ppm con osmótica &lt;420 provocan mancha verde. Concentración osmótica sana: 420–490 mOsm/kg H₂O.</div>`],
+   ['✂️','6. Desbotone, deshije y labores',`
+    <p><b>Desbotone a la caja</b> en 2–3 pases desde los 30–35 DDT, dejando <b>16–18 hojas</b> por planta (más o menos hojas reduce clases superiores).</p>
+    <p><b>Deshije</b> todas las veces necesarias antes de que los hijos pasen de <b>5 cm</b>. Ambas labores a tiempo reducen el almidón y evitan manchas en el curado.</p>
+    <p><b>Labores de cultivo (cava):</b> desmenuzar el suelo tras riegos o lluvias para romper la costra; mitigan el daño del ozono troposférico y las manchas en curado.</p>`],
+   ['🍂','7. Recolección por piso foliar (DDT)',`
+    <p><b>Mañanitas</b> a los 35–38 DDT (o eliminarlas en el aporque). Guía de momentos por variedad:</p>
+    <div class="tabla-wrap"><table><thead><tr><th>Piso foliar</th><th>Habana-92 / H-2000</th><th>Corojo-99</th><th>Criollo-2010</th><th>Pares/cuje</th></tr></thead>
+    <tbody>
+    <tr><td>Libre de pie</td><td>42–45</td><td>50–53</td><td>52–54</td><td>7</td></tr>
+    <tr><td>Uno y medio</td><td>47–50</td><td>53–56</td><td>55–57</td><td>6–7</td></tr>
+    <tr><td>1er centro ligero</td><td>53–55</td><td>56–59</td><td>58–60</td><td>6</td></tr>
+    <tr><td>2do centro ligero</td><td>56–59</td><td>60–63</td><td>62–64</td><td>6</td></tr>
+    <tr><td>1er centro fino</td><td>60–63</td><td>64–66</td><td>68–70</td><td>6</td></tr>
+    <tr><td>2do centro fino</td><td>64–66</td><td>68–70</td><td>74–76</td><td>6</td></tr>
+    <tr><td>Centro gordo</td><td>67–69</td><td>73–75</td><td>81–83</td><td>6</td></tr>
+    <tr><td>Corona</td><td>70–72</td><td>78–80</td><td>87–89</td><td>6–7</td></tr>
+    </tbody></table></div>
+    <p>Confirmar siempre con la <b>madurez técnica</b>: SPAD entre 0–6 en &gt;60% de las hojas y clorofila promedio &gt;40 SPAD.</p>`],
+   ['📈','8. Resistencia al estrés poscosecha',`
+    <p><b>Resistencia al estrés = clorofila promedio – requerimiento mínimo</b> (el requerimiento lo emite a diario la Estación Experimental de San Juan y Martínez).</p>
+    <div class="tabla-wrap"><table><thead><tr><th>Valor</th><th>Interpretación</th></tr></thead>
+    <tbody>
+    <tr><td>&lt; 0</td><td>Insuficiente: no llevar a cura controlada</td></tr>
+    <tr><td>0 a 3</td><td>Aceptable: extremar cuidados, no cosechar con ozono</td></tr>
+    <tr><td>4 a 7</td><td>Buenas: evitar mediodía con ozono</td></tr>
+    <tr><td>&gt; 7</td><td>Excelentes</td></tr>
+    </tbody></table></div>
+    <p><b>Índice de madurez</b> = clorofila del ápice – clorofila del centro. Muestreo de nitratos/osmótica: porciones de 5 cm de la base del pecíolo, en bolsas de nylon identificadas, en frío si hay demora.</p>`],
+   ['⚠️','9. Causas frecuentes de manchas (¡el problema de la app!)',`
+    <p>Manejo inadecuado que provoca manchas en curado/fermentación:</p>
+    <ul>
+      <li><b>Ensarte</b> de más de un par por agujazo (empalme), hebra más larga que media cuje, cujes apretados: hipoxia → manchas y pudriciones.</li>
+      <li><b>Daños mecánicos</b> en recolección/ensarte/zafadura: hojas sin venas sobre venas, parihuelas sobrecargadas, mesas sin tela, cujes con corteza áspera o grietas.</li>
+      <li><b>Cosechar estresado:</b> con golpe de ozono (mediodía), tabaco marchito, por debajo del requerimiento mínimo de clorofila, riegos próximos a la cosecha, agrotóxicos cerca de la cosecha, suelos compactados o con costra.</li>
+      <li><b>Nitratos fuera de 200–500 ppm</b> o amplitud térmica &gt;11°C o &lt;9°C.</li>
+    </ul>
+    <div class="nota"><b>Por eso VegaTabaco registra todo:</b> cada actividad con su clima y mediciones (SPAD, nitratos) deja la evidencia para que la Estación Experimental encuentre la causa exacta.</div>`],
+   ['🏠','10. Curación y zafado',`
+    <p><b>Casas de cura:</b> cujes a 40 cm entre sí; abrir ventanas a primera hora y cerrarlas avanzada la tarde; con neblina no abrir hasta que disipe; días fríos (&lt;20°C) no abrir.</p>
+    <p><b>Zafado</b> — tiempo de secado mínimo: mañanitas 35 días; libre de pie, uno y medio y centro ligero 45; centro fino 50; centro gordo 55; corona 60. Al zafar: HR ambiente 70–80%, hoja 17–19% (al apretar y soltar, el tabaco recupera su forma). Gavillas directo a cajas, sin pre-pilón.</p>
+    <p><b>Residuos de cosecha:</b> tallos arrancados e incorporados en ≤10 días; los restos de la recolección fuera en ≤5 días.</p>`]
+  ];
+  $('guiaContent').innerHTML = G.map(([ico,tit,cuerpo])=>`
+    <details class="guia">
+      <summary>${ico} ${tit}</summary>
+      <div class="contenido">${cuerpo}</div>
+    </details>`).join('');
+}
+
+/* ============ TABS / INIT ============ */
+function initTabs(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('act'));
+      b.classList.add('act');
+      document.querySelectorAll('.seccion').forEach(s=>s.classList.remove('act'));
+      $('sec-'+b.dataset.tab).classList.add('act');
+      window.scrollTo({top:0});
+    });
+  });
+}
+function initSelectPob(){
+  const sel = $('selPob'); let html='<option value="">— o elige el municipio de la vega —</option>';
+  const grupos = {};
+  for(const prov in MUNICIPIOS){
+    for(const m of MUNICIPIOS[prov]){
+      (grupos[prov] = grupos[prov]||[]).push(`<option value="${prov}|${m[0]}" data-lat="${m[1]}" data-lon="${m[2]}">${m[0]}</option>`);
+    }
+  }
+  for(const prov of Object.keys(grupos)) html += `<optgroup label="${prov}">${grupos[prov].join('')}</optgroup>`;
+  sel.innerHTML = html;
+  sel.addEventListener('change', ()=>{
+    const opt = sel.selectedOptions[0];
+    if(!opt || !opt.value) return;
+    POS = {lat:+opt.dataset.lat, lon:+opt.dataset.lon, nombre:opt.value.replace('|',' · '), origen:'manual'};
+    localStorage.setItem('vegatabaco_ubi', JSON.stringify(POS));
+    cargarClima(); cargarBoletin();
+  });
+}
+function init(){
+  cargarDB();
+  initTabs();
+  initSelectPob();
+  pintarGuia();
+  // fecha/hora por defecto
+  $('aFecha').value = hoyISO();
+  $('aHora').value = new Date().toTimeString().slice(0,5);
+  $('btnGPS').addEventListener('click', pedirGPS);
+  $('btnManual2').addEventListener('click', ()=>{ $('selPob').focus(); });
+  $('btnAddParcela').addEventListener('click', ()=>{
+    const n = $('pNombre').value.trim();
+    if(!n){ alert('Ponle un nombre a la parcela.'); return; }
+    DB.parcelas.push({
+      id: Date.now(), nombre:n, tipo:$('pTipo').value, variedad:$('pVar').value,
+      area: $('pArea').value ? +$('pArea').value : null,
+      fecha: $('pFecha').value || null, suelo: $('pSuelo').value.trim()
+    });
+    $('pNombre').value=''; $('pArea').value=''; $('pFecha').value=''; $('pSuelo').value='';
+    pintarParcelas(); pintarStats();
+    alert('Parcela guardada: '+n);
+  });
+  $('btnAddAct').addEventListener('click', addActividad);
+  $('btnFoto').addEventListener('click', ()=>$('fInput').click());
+  $('fInput').addEventListener('change', e=>{ if(e.target.files[0]) cargarFotoArchivo(e.target.files[0]); e.target.value=''; });
+  $('btnCSV').addEventListener('click', exportCSV);
+  $('btnJSON').addEventListener('click', exportJSON);
+  $('btnCompartir').addEventListener('click', compartir);
+  $('btnBorrar').addEventListener('click', borrarTodo);
+  $('btnExportarTop').addEventListener('click', ()=>{ document.querySelector('[data-tab="datos"]').click(); });
+  $('retryLink').addEventListener('click', ()=>{ if(POS){cargarClima(); cargarBoletin();} else pedirGPS(); });
+  // restaurar ubicación y clima
+  const ub = localStorage.getItem('vegatabaco_ubi');
+  if(ub){ try{ POS = JSON.parse(ub); }catch(e){} }
+  cargarBoletin();
+  if(POS){ cargarClima(); } else { pedirGPS(); }
+  pintarParcelas(); pintarActs(); pintarFotos(); pintarStats();
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cu.vega.tabaco'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "cu.vega.tabaco"
+        minSdk 23            // Android 6.0: cubre la mayoría de los teléfonos en Cuba
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // En GitHub Actions se firma con el keystore del secreto KEYSTORE_BASE64
+            if (project.hasProperty('storeFile')) {
+                signingConfig = signingConfigs.debug // se sobreescribe en CI
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources.excludes += ['META-INF/*']
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
