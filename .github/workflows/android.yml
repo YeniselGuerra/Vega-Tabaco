@@ -12,22 +12,6 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Descomprimir ZIP (si el proyecto se subió comprimido)
-        run: |
-          shopt -s nullglob nocaseglob
-          ZIPS=( *.zip )
-          shopt -u nullglob nocaseglob
-          if [ ${#ZIPS[@]} -eq 0 ]; then
-            echo "No hay ningún ZIP: el proyecto ya viene extraído"
-          else
-            for z in "${ZIPS[@]}"; do
-              echo "Extrayendo $z ..."
-              unzip -q -o "$z" -d proyecto
-            done
-            echo "Contenido extraído:"
-            ls -R proyecto | head -40
-          fi
-
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
@@ -47,14 +31,10 @@ jobs:
 
       - name: Localizar carpeta del proyecto
         run: |
-          echo "=== Archivos en la raíz del repo ==="
-          ls -la
           if [ -f settings.gradle ]; then
             PROJ_DIR="."
           elif [ -f vega-tabaco/settings.gradle ]; then
             PROJ_DIR="vega-tabaco"
-          elif [ -f proyecto/vega-tabaco/settings.gradle ]; then
-            PROJ_DIR="proyecto/vega-tabaco"
           else
             FOUND="$(find . -name settings.gradle -not -path '*/.*' | head -n 1)"
             if [ -z "$FOUND" ]; then
