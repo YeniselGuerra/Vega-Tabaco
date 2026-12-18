@@ -12,6 +12,20 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
+      - name: Descomprimir ZIP (si el proyecto se subió comprimido)
+        run: |
+          shopt -s nullglob nocaseglob
+          ZIPS=( *.zip )
+          shopt -u nullglob nocaseglob
+          if [ ${#ZIPS[@]} -eq 0 ]; then
+            echo "No hay ningún ZIP: el proyecto ya viene extraído"
+          else
+            for z in "${ZIPS[@]}"; do
+              echo "Extrayendo $z ..."
+              unzip -q -o "$z" -d proyecto
+            done
+          fi
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
@@ -35,6 +49,8 @@ jobs:
             PROJ_DIR="."
           elif [ -f vega-tabaco/settings.gradle ]; then
             PROJ_DIR="vega-tabaco"
+          elif [ -f proyecto/vega-tabaco/settings.gradle ]; then
+            PROJ_DIR="proyecto/vega-tabaco"
           else
             FOUND="$(find . -name settings.gradle -not -path '*/.*' | head -n 1)"
             if [ -z "$FOUND" ]; then
@@ -49,6 +65,13 @@ jobs:
       - name: Compilar APK (debug)
         run: |
           cd "$PROJ_DIR"
+          if [ ! -f gradle.properties ]; then
+            echo "Creando gradle.properties..."
+            printf 'android.useAndroidX=true\nandroid.enableJetifier=true\norg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n' > gradle.properties
+          else
+            grep -q 'android.useAndroidX' gradle.properties || \
+              printf 'android.useAndroidX=true\nandroid.enableJetifier=true\n' >> gradle.properties
+          fi
           gradle assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/VegaTabaco-debug.apk"
 
